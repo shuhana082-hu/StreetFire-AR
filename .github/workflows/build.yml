@@ -6,6 +6,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: unzip -o apk.zip -d project
+      - name: Bundle AI files
+        run: |
+          D=project/app/src/main/assets/mp
+          mkdir -p $D/wasm
+          U=https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14
+          curl -fL $U/vision_bundle.mjs -o $D/vision_bundle.js
+          for f in vision_wasm_internal vision_wasm_nosimd_internal; do
+            curl -fL $U/wasm/$f.js -o $D/wasm/$f.js
+            curl -fL $U/wasm/$f.wasm -o $D/wasm/$f.wasm
+          done
+          curl -fL https://storage.googleapis.com/mediapipe-models/object_detector/efficientdet_lite0/int8/1/efficientdet_lite0.tflite -o $D/model.tflite
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
